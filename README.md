@@ -42,4 +42,6 @@ The suite includes interaction and statistical regression tests.
 
 ## License
 
-[Mozilla Public License 2.0](LICENSE). See [third-party licenses](THIRD-PARTY-LICENSES.md).
+This project is licensed under the Mozilla Public License 2.0 (MPL-2.0). See [LICENSE](LICENSE) for details.
+
+Third-party materials are subject to their respective licenses. See [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md) for details.
