@@ -5,13 +5,13 @@
 A free, open-source password generator for the web. No account is required, and the application does not persist
 generated passwords or send them to a server.
 
-**[Generate a password](https://tanguy-bonandrini.fr/password)**
-
+<a href="https://tanguy-bonandrini.fr/password">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/preview-dark.webp">
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/preview-light.webp">
-  <img alt="Password Generator with a generated example, length and character controls, and a copy button" src="docs/assets/preview-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="https://tanguylegazon.github.io/assets/pw-generator/readme/preview-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://tanguylegazon.github.io/assets/pw-generator/readme/preview-light.png">
+  <img alt="Open Password Generator — preview on desktop and mobile" src="https://tanguylegazon.github.io/assets/pw-generator/readme/preview-light.png">
 </picture>
+</a>
 
 ## Features
 
