@@ -2,6 +2,11 @@
 
 Third-party materials used by this project retain their respective licenses.
 
+## Contents
+
+- [Custom CSS](#custom-css)
+- [Heroicons v2.2.0](#heroicons-v220)
+
 ## Custom CSS
 
 [Custom CSS](https://github.com/tanguylegazon/custom-css) by Tanguy Bonandrini.
