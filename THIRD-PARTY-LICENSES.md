@@ -9,9 +9,7 @@ Third-party materials used by this project retain their respective licenses.
 
 ## Custom CSS
 
-[Custom CSS](https://github.com/tanguylegazon/custom-css) by Tanguy Bonandrini.
-The stylesheet is loaded from a CDN at a pinned revision, and `theme.js` includes adapted code from the project.
-The [MIT license for the pinned stylesheet](https://github.com/tanguylegazon/custom-css/blob/857b8c73cb336c73608c5ca3568d33076bab8f7f/LICENSE) follows.
+[Custom CSS](https://github.com/tanguylegazon/custom-css/tree/857b8c73cb336c73608c5ca3568d33076bab8f7f) by Tanguy Bonandrini, licensed under the [MIT License](https://github.com/tanguylegazon/custom-css/blob/857b8c73cb336c73608c5ca3568d33076bab8f7f/LICENSE).
 
 ```text
 MIT License
@@ -39,8 +37,7 @@ SOFTWARE.
 
 ## Heroicons v2.2.0
 
-Inline SVG icons in `index.html` are from [Heroicons v2.2.0](https://github.com/tailwindlabs/heroicons/tree/v2.2.0)
-by Tailwind Labs, distributed under the [MIT license](https://github.com/tailwindlabs/heroicons/blob/v2.2.0/LICENSE).
+[Heroicons v2.2.0](https://github.com/tailwindlabs/heroicons/tree/v2.2.0) by Tailwind Labs, licensed under the [MIT License](https://github.com/tailwindlabs/heroicons/blob/v2.2.0/LICENSE).
 
 ```text
 MIT License
