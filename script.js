@@ -13,6 +13,7 @@ const password = document.getElementById('pw-field');
 const passwordAnimation = document.getElementById('pw-animation');
 const passwordLengthInput = document.getElementById('pw-length');
 const refreshButton = document.getElementById('pw-refresh');
+const copyButton = document.getElementById('pw-copy');
 const avoidSymbolsCheckbox = document.getElementById('avoid-symbols');
 const avoidAmbiguousCheckbox = document.getElementById('avoid-ambiguous');
 const excludedCharacters = document.getElementById('excluded-characters');
@@ -63,9 +64,9 @@ try {
  ***********/
 let charset = "";
 let requiredCharsets = [];
-let currentPassword = "";
 let passwordTimeoutId = null;
 let animationFrameId = null;
+let pageActive = true;
 
 const digitCharset = "0123456789";
 const lowerCaseCharset = "abcdefghijklmnopqrstuvwxyz";
@@ -122,6 +123,7 @@ function generatePasswordForUi(length) {
  * Password *
  ************/
 function updatePassword() {
+    if (!pageActive) return;
     const length = Number(passwordLengthInput.value);
     if (Number.isSafeInteger(length) && length >= minPasswordLength && length <= maxPasswordLength) {
         clearTimeout(passwordTimeoutId);
@@ -130,23 +132,26 @@ function updatePassword() {
         const empty = charset.length === 0;
         exclusionsError.hidden = !empty;
         excludedCharacters.setAttribute('aria-invalid', String(empty));
-        document.getElementById('pw-copy').disabled = empty;
+        copyButton.disabled = empty;
         refreshButton.disabled = empty;
         if (empty) {
-            if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
-            animationFrameId = null;
-            currentPassword = '';
             password.value = '';
-            passwordAnimation.hidden = true;
-            password.classList.remove('scrambling');
+            clearScramble();
             updateEntropyBar(0);
             return;
         }
-        currentPassword = generatePasswordForUi(length);
-        password.value = currentPassword;
-        textScrambleEffect(currentPassword);
+        password.value = generatePasswordForUi(length);
+        textScrambleEffect(password.value);
         updateEntropy();
     }
+}
+
+function clearScramble() {
+    if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
+    animationFrameId = null;
+    passwordAnimation.value = '';
+    passwordAnimation.hidden = true;
+    password.classList.remove('scrambling');
 }
 
 /**
@@ -165,15 +170,8 @@ function textScrambleEffect(text) {
             baseDuration * ((1 - durationVariance) + 2 * durationVariance * Math.random());
     }
 
-    if (animationFrameId !== null) {
-        cancelAnimationFrame(animationFrameId);
-        animationFrameId = null;
-    }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        password.classList.remove('scrambling');
-        passwordAnimation.hidden = true;
-        return;
-    }
+    clearScramble();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const startTime = performance.now();
     password.classList.add('scrambling');
@@ -191,13 +189,10 @@ function textScrambleEffect(text) {
             }
         }
 
-        passwordAnimation.value = textArray.join('');
-
         if (allDone) {
-            password.classList.remove('scrambling');
-            passwordAnimation.hidden = true;
-            animationFrameId = null;
+            clearScramble();
         } else {
+            passwordAnimation.value = textArray.join('');
             animationFrameId = requestAnimationFrame(updateFrame);
         }
     }
@@ -213,7 +208,7 @@ updatePassword();
  * Entropy *
  ***********/
 function updateEntropy() {
-    const entropy = charset ? calculatePasswordEntropy(currentPassword.length, charset) : 0;
+    const entropy = charset ? calculatePasswordEntropy(password.value.length, charset) : 0;
     updateEntropyBar(entropy);
 }
 
@@ -249,15 +244,21 @@ document.addEventListener('languagechange', updateEntropy);
 passwordLengthInput.addEventListener('input', function () {
     this.value = this.value.replace(/\D/g, '');
     clearTimeout(passwordTimeoutId);
-    if (Number(this.value) !== currentPassword.length) {
+    if (Number(this.value) !== password.value.length) {
         passwordTimeoutId = setTimeout(updatePassword, 650);
     }
 });
 
+function normalizePasswordLength() {
+    const length = Number(passwordLengthInput.value);
+    passwordLengthInput.value = String(Math.max(minPasswordLength, Math.min(maxPasswordLength,
+        Number.isNaN(length) ? minPasswordLength : Math.trunc(length))));
+}
+
 passwordLengthInput.addEventListener('blur', function () {
     clearTimeout(passwordTimeoutId);
-    this.value = String(Math.max(minPasswordLength, Math.min(maxPasswordLength, Number(this.value))));
-    if (Number(this.value) !== currentPassword.length) updatePassword();
+    normalizePasswordLength();
+    if (Number(this.value) !== password.value.length) updatePassword();
 });
 
 /*****************************
@@ -326,6 +327,7 @@ function addIncreaseDecreaseListeners(button, operation) {
     button.addEventListener('lostpointercapture', endAction);
     window.addEventListener('blur', endAction);
     document.addEventListener('visibilitychange', endAction);
+    window.addEventListener('pagehide', endAction);
 }
 
 increaseButton.addEventListener('click', increasePasswordLength);
@@ -337,34 +339,63 @@ addIncreaseDecreaseListeners(decreaseButton, decreasePasswordLength);
 /****************************
  * Copy to clipboard button *
  ****************************/
-const copyButton = document.getElementById('pw-copy');
-
 let clipboardTimeoutId = null;
+let copyRequestId = 0;
+
+function resetCopyFeedback() {
+    clearTimeout(clipboardTimeoutId);
+    clipboardTimeoutId = null;
+    copyButton.querySelectorAll('.copied').forEach(element => element.style.opacity = '0');
+    copyButton.querySelectorAll('.copy').forEach(element => element.style.opacity = '1');
+}
 
 copyButton.addEventListener('click', async () => {
+    if (!pageActive || !password.value) return;
+    const requestId = ++copyRequestId;
+    resetCopyFeedback();
+    copyError.hidden = true;
     password.focus();
     password.select();
-    copyError.hidden = true;
+    const value = password.value;
+    if (!value) return;
 
     try {
-        await navigator.clipboard.writeText(currentPassword);
+        await navigator.clipboard.writeText(value);
+        if (requestId !== copyRequestId) return;
         const copiedElements = copyButton.querySelectorAll('.copied');
         const copyElements = copyButton.querySelectorAll('.copy');
 
         copiedElements.forEach(element => element.style.opacity = '1');
         copyElements.forEach(element => element.style.opacity = '0');
 
-        if (clipboardTimeoutId) {
-            clearTimeout(clipboardTimeoutId);
-        }
-
-        clipboardTimeoutId = setTimeout(() => {
-            copiedElements.forEach(element => element.style.opacity = '0');
-            copyElements.forEach(element => element.style.opacity = '1');
-        }, 2500);
+        clipboardTimeoutId = setTimeout(resetCopyFeedback, 2500);
     } catch {
-        copyError.hidden = false;
+        if (requestId === copyRequestId) copyError.hidden = false;
     }
+});
+
+
+/******************
+ * Page lifecycle *
+ ******************/
+window.addEventListener('pagehide', () => {
+    pageActive = false;
+    clearTimeout(passwordTimeoutId);
+    passwordTimeoutId = null;
+    clearScramble();
+    password.value = '';
+    ++copyRequestId;
+    resetCopyFeedback();
+    copyError.hidden = true;
+    updateEntropyBar(0);
+});
+
+window.addEventListener('pageshow', event => {
+    pageActive = true;
+    if (!event.persisted) return;
+    normalizePasswordLength();
+    updateCharset();
+    updatePassword();
 });
 
 

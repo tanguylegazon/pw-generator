@@ -1,7 +1,8 @@
 # Password Generator
 
 A simple password generator built using HTML, CSS, and JavaScript. This project is designed with privacy and security
-in mind. All the code runs client-side; passwords are never stored or sent to a server.
+in mind. All the code runs client-side; the application does not store generated passwords or send them to a server.
+The displayed password is cleared when leaving the page and regenerated on return through browser history.
 
 ## Features
 
@@ -11,7 +12,8 @@ in mind. All the code runs client-side; passwords are never stored or sent to a 
 - Exclude specific characters for the current session.
 - Automatically select French or English from browser preferences, with English as the fallback.
 - Choose the interface language from the footer.
-- Remember the two main options, theme and explicit language choice locally; passwords, length and custom exclusions are not saved.
+- Remember the two main options, theme and explicit language choice locally; the application does not persist passwords,
+  length or custom exclusions.
 - See the password strength based on its entropy.
 
 ## Statistical randomness test
