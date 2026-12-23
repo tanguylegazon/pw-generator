@@ -7,9 +7,9 @@ generated passwords or send them to a server.
 
 <a href="https://tanguy-bonandrini.fr/password">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://tanguylegazon.github.io/assets/pw-generator/readme/preview-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="https://tanguylegazon.github.io/assets/pw-generator/readme/preview-light.png">
-  <img alt="Open Password Generator — preview on desktop and mobile" src="https://tanguylegazon.github.io/assets/pw-generator/readme/preview-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://tanguylegazon.github.io/assets/pw-generator/readme/preview-light.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://tanguylegazon.github.io/assets/pw-generator/readme/preview-dark.png">
+  <img alt="Open Password Generator — preview on desktop and mobile" src="https://tanguylegazon.github.io/assets/pw-generator/readme/preview-dark.png">
 </picture>
 </a>
 
