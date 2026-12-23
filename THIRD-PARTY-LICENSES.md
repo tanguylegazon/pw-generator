@@ -1,17 +1,15 @@
-This project is licensed under the terms of the [Mozilla Public License Version 2.0](LICENSE).
-However, this project includes third-party materials, which are distributed under their own respective licenses.
+# Third-party licenses
 
-# List of third-party materials
+Third-party materials used by this project retain their respective licenses.
 
-- [Tanguy Bonandrini's Custom CSS](#custom-css)
-- [Tailwind Labs' Heroicons v2.2.0](#heroicons-v220)
+## Contents
 
-# Licenses
+- [Custom CSS](#custom-css)
+- [Heroicons v2.2.0](#heroicons-v220)
 
 ## Custom CSS
 
-The [Tanguy Bonandrini's Custom CSS](https://github.com/tanguylegazon/custom-css) project is licensed under the terms of the
-[MIT License](https://github.com/tanguylegazon/custom-css/blob/main/LICENSE).
+[Custom CSS](https://github.com/tanguylegazon/custom-css/tree/857b8c73cb336c73608c5ca3568d33076bab8f7f) by Tanguy Bonandrini, licensed under the [MIT License](https://github.com/tanguylegazon/custom-css/blob/857b8c73cb336c73608c5ca3568d33076bab8f7f/LICENSE).
 
 ```text
 MIT License
@@ -39,8 +37,7 @@ SOFTWARE.
 
 ## Heroicons v2.2.0
 
-The [Tailwind Labs' Heroicons v2.2.0](https://github.com/tailwindlabs/heroicons/tree/v2.2.0) project is licensed under
-the terms of the [MIT License](https://github.com/tailwindlabs/heroicons/blob/v2.2.0/LICENSE).
+[Heroicons v2.2.0](https://github.com/tailwindlabs/heroicons/tree/v2.2.0) by Tailwind Labs, licensed under the [MIT License](https://github.com/tailwindlabs/heroicons/blob/v2.2.0/LICENSE).
 
 ```text
 MIT License
