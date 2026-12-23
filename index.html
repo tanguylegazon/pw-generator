@@ -77,7 +77,7 @@ A copy of the license is available at https://github.com/tailwindlabs/heroicons/
                     <path d="M3.75 7.25a.75.75 0 0 0 0 1.5h8.5a.75.75 0 0 0 0-1.5h-8.5Z"/>
                 </svg>
             </button>
-            <input id="pw-length" type="text" inputmode="numeric" value="16" data-i18n-aria-label="passwordLength" aria-label="Password length"/>
+            <input id="pw-length" type="text" inputmode="numeric" autocomplete="off" value="16" data-i18n-aria-label="passwordLength" aria-label="Password length"/>
             <button id="pw-length-increase" class="ghost" data-i18n-aria-label="increaseLength" aria-label="Increase password length">
                 <svg viewBox="0 0 16 16" aria-hidden="true">
                     <path d="M8.75 3.75a.75.75 0 0 0-1.5 0v3.5h-3.5a.75.75 0 0 0 0 1.5h3.5v3.5a.75.75 0 0 0 1.5 0v-3.5h3.5a.75.75 0 0 0 0-1.5h-3.5v-3.5Z"/>
@@ -86,8 +86,8 @@ A copy of the license is available at https://github.com/tailwindlabs/heroicons/
         </div>
         <div class="password-field">
             <label for="pw-field" class="visually-hidden" data-i18n="generatedPassword">Generated password</label>
-            <input id="pw-field" class="large rounded" type="text" readonly>
-            <input id="pw-animation" class="large rounded" type="text" tabindex="-1" aria-hidden="true" readonly hidden>
+            <input id="pw-field" class="large rounded" type="text" autocomplete="off" readonly>
+            <input id="pw-animation" class="large rounded" type="text" autocomplete="off" tabindex="-1" aria-hidden="true" readonly hidden>
             <button id="pw-refresh" class="ghost large rounded" data-i18n-aria-label="regenerate" aria-label="Generate a new password"
                     aria-controls="pw-field">
                 <svg viewBox="0 0 16 16" aria-hidden="true">

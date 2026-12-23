@@ -13,7 +13,8 @@ test("Scramble restarts cleanly and reveals the generated password", async () =>
     const [id, callback] = [...ui.frames][0];
     ui.frames.delete(id);
     callback(300);
-    assert.equal(overlay.value, password.value);
+    assert.equal(overlay.value, "");
+    assert.equal(password.value.length, 16);
     assert.equal(overlay.hidden, true);
     assert.equal(password.classList.contains("scrambling"), false);
     assert.equal(ui.frames.size, 0);
@@ -22,5 +23,6 @@ test("Scramble restarts cleanly and reveals the generated password", async () =>
 test("Reduced motion skips the scramble", () => {
     const ui = loadUi();
     assert.equal(ui.getElement("pw-animation").hidden, true);
+    assert.equal(ui.getElement("pw-animation").value, "");
     assert.equal(ui.frames.size, 0);
 });
