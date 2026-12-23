@@ -10,18 +10,15 @@ generated passwords or send them to a server.
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/preview-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/preview-light.webp">
-  <img alt="Password Generator with a synthetic example and controls for length, copying and character options" src="docs/assets/preview-light.webp">
+  <img alt="Password Generator with a generated example, length and character controls, and a copy button" src="docs/assets/preview-light.webp">
 </picture>
 
 ## Features
 
-- Generate passwords using cryptographically secure randomness.
-- Customize the length, character sets and exclusions.
-- Get an entropy-based strength estimate and copy with one click.
-- Choose light or dark mode and English or French.
-
-> [!NOTE]
-> Copy or save your password before leaving the page. The generator clears its output on departure and generates a new password on return.
+- Cryptographically secure password generation.
+- Configurable length, character sets and exclusions.
+- Entropy-based strength estimates and one-click copying.
+- Responsive layout in light and dark themes, available in English and French.
 
 ## Development
 
