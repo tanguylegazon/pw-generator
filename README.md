@@ -1,21 +1,31 @@
 # Password Generator
 
-A privacy-first password generator for the web, powered by the Web Crypto API. The application generates passwords
-locally and does not persist or transmit them.
+**Strong passwords, generated locally.**
 
-**[Open the generator](https://tanguy-bonandrini.fr/password)**
+A free, open-source password generator for the web. No account is required, and the application does not persist
+generated passwords or send them to a server.
+
+**[Generate a password](https://tanguy-bonandrini.fr/password)**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/preview-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/preview-light.webp">
+  <img alt="Password Generator with a synthetic example and controls for length, copying and character options" src="docs/assets/preview-light.webp">
+</picture>
 
 ## Features
 
-- Configurable password length and character sets.
-- Entropy-based strength estimates and one-click copying.
-- Light and dark themes, with English and French support.
+- Generate passwords using cryptographically secure randomness.
+- Customize the length, character sets and exclusions.
+- Get an entropy-based strength estimate and copy with one click.
+- Choose light or dark mode and English or French.
 
-The displayed password is cleared when leaving the page; returning through browser history generates a new one.
+> [!NOTE]
+> Copy or save your password before leaving the page. The generator clears its output on departure and generates a new password on return.
 
 ## Development
 
-The application is a static site with no build step. To run it locally with Python 3:
+No build step is required. Serve the static site over HTTP rather than opening `index.html` directly:
 
 ```sh
 git clone https://github.com/tanguylegazon/pw-generator.git
@@ -31,8 +41,7 @@ Run the test suite with Node.js:
 node --test tests/*.test.cjs
 ```
 
-The test suite covers UI behavior and statistical randomness. Statistical tests are regression checks, not proof of
-cryptographic security.
+The suite includes interaction and statistical regression tests.
 
 ## License
 
