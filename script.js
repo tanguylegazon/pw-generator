@@ -3,7 +3,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-import {generatePassword, calculatePasswordEntropy, maxPasswordLength} from './password.js';
+import {generatePassword, maxPasswordLength} from './password.js';
 
 const minPasswordLength = 1;
 
@@ -207,9 +207,35 @@ updatePassword();
 /***********
  * Entropy *
  ***********/
+// The UI categories are disjoint. Rejection sampling leaves all valid strings equally likely.
+function calculateUiEntropy(length, sizes) {
+    if (!length || !sizes.length) return 0;
+
+    // Below the category count, every position must use a different category.
+    function countDistinct(remaining, available) {
+        if (remaining === 0) return 1n;
+        return available.reduce((total, size, index) =>
+            total + BigInt(size) * countDistinct(remaining - 1, available.filter((_, i) => i !== index)), 0n);
+    }
+
+    // Inclusion-exclusion over at most four categories. Subtract strings missing each category.
+    function countAllRequired(alphabetSize, index) {
+        if (index === sizes.length) return BigInt(alphabetSize) ** BigInt(length);
+        return countAllRequired(alphabetSize, index + 1)
+            - countAllRequired(alphabetSize - sizes[index], index + 1);
+    }
+
+    const count = length < sizes.length
+        ? countDistinct(length, sizes)
+        : countAllRequired(sizes.reduce((sum, size) => sum + size, 0), 0);
+    // Keep the leading 53 bits so the conversion stays finite even at length 1024.
+    const shift = Math.max(0, count.toString(2).length - 53);
+    return shift + Math.log2(Number(count >> BigInt(shift)));
+}
+
 function updateEntropy() {
-    const entropy = charset ? calculatePasswordEntropy(password.value.length, charset) : 0;
-    updateEntropyBar(entropy);
+    const sizes = requiredCharsets.map(set => Array.from(set).filter(char => charset.includes(char)).length);
+    updateEntropyBar(calculateUiEntropy(password.value.length, sizes));
 }
 
 /**
