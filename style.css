@@ -328,7 +328,18 @@ footer > div {
     min-inline-size: 0;
     max-inline-size: 100%;
     align-items: center;
+    justify-content: center;
     gap: 1rem;
+}
+
+.legal-link {
+    color: var(--color-text-muted);
+    font-weight: 400;
+    text-decoration: none;
+}
+
+.legal-link:is(:hover, :focus-visible) {
+    text-decoration: underline;
 }
 
 @container (max-width: 37rem) {
