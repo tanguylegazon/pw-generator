@@ -1,0 +1,10 @@
+{
+  "repository": "tanguylegazon/custom-css",
+  "sourceCommit": null,
+  "distributionCommit": "857b8c73cb336c73608c5ca3568d33076bab8f7f",
+  "distributionTree": "3d373e2191f068e62dd1d5e8279875dcb8b99c8e",
+  "files": {
+    "LICENSE": "35d81af125f3f75506cb33793c1e9eaf08fba075178ad4403443ec645230b2b0",
+    "custom.min.css": "556359c14c69cfbf7f86482fb1cfa18c628bbd9123bdd0f16992f3a9820a5a5b"
+  }
+}
