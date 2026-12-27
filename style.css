@@ -24,6 +24,12 @@ body {
     margin-inline: auto;
 }
 
+.password-header > a {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+}
+
 .password-header .theme-switch {
     font-size: .8125rem;
 }
@@ -34,9 +40,16 @@ body {
 
 .privacy-note {
     display: flex;
+    min-inline-size: 0;
+    max-inline-size: 100%;
     align-items: center;
     gap: .65em;
     margin: 0;
+}
+
+.privacy-note > span {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
 }
 
 .privacy-note svg, .github-link svg {
@@ -46,6 +59,8 @@ body {
 
 .container {
     --action-width: 13rem;
+    --container-max: 48rem;
+    --container-gutter: 1rem;
     container-type: inline-size;
     flex: 1;
     display: flex;
@@ -53,7 +68,6 @@ body {
     align-items: center;
     justify-content: center;
     gap: 1.25rem;
-    max-inline-size: 48rem;
     padding-block: clamp(2rem, 8svh, 4rem);
 }
 
@@ -98,14 +112,23 @@ body {
 
 .password-options label {
     flex: 1 1 calc(50% - .25rem);
-    white-space: nowrap;
+    min-inline-size: fit-content;
+    max-inline-size: 100%;
+    white-space: normal;
+}
+
+.password-options label > span {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
 }
 
 #advanced-options {
     flex: 0 0 auto;
+    min-inline-size: 0;
+    max-inline-size: 100%;
     inline-size: var(--action-width);
     margin-inline: auto;
-    white-space: nowrap;
+    white-space: normal;
 }
 
 .container > [role="alert"] {
@@ -195,6 +218,8 @@ body {
 
 #pw-copy {
     position: relative;
+    min-inline-size: 0;
+    max-inline-size: 100%;
 }
 
 #pw-copy .copied {
@@ -214,7 +239,7 @@ body {
     inset: auto;
     margin: 0;
     inline-size: 28rem;
-    overflow: hidden;
+    overflow: auto;
     --overlay-padding: .75rem;
 }
 
@@ -299,6 +324,9 @@ footer {
 
 footer > div {
     display: flex;
+    flex-wrap: wrap;
+    min-inline-size: 0;
+    max-inline-size: 100%;
     align-items: center;
     gap: 1rem;
 }
@@ -306,6 +334,7 @@ footer > div {
 @container (max-width: 37rem) {
     .password-inputs {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: clamp(0px, calc(100% - 18rem), .75rem);
     }
 
     .password-field {
@@ -328,6 +357,22 @@ footer > div {
     #advanced-options {
         flex-basis: 100%;
         inline-size: 100%;
+    }
+}
+
+@container (width < 18rem) {
+    .password-inputs {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #pw-copy {
+        grid-column: 1;
+        grid-row: 3;
+        justify-self: stretch;
+    }
+
+    .character-list {
+        min-block-size: min(5rem, 25dvh);
     }
 }
 
