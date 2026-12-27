@@ -39,7 +39,7 @@ const i18n = (() => {
             symbols: 'Symbols',
             allowCharacter: 'Allow {character}',
             privacy: 'Your passwords stay on your device.',
-            legalNotice: 'Legal and privacy notice',
+            legalNotice: 'Legal notice and privacy',
             sourceCode: 'View the source code on GitHub',
             language: 'Language',
         },
