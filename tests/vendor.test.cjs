@@ -9,17 +9,16 @@ const read = (path) => readFileSync(join(root, path));
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const lock = JSON.parse(read('.github/vendor-lock.json'));
 
-test('Vendored Custom CSS and its license match the distribution lock', () => {
+test('Vendored Custom CSS and its license match the immutable release lock', () => {
+    assert.deepEqual(Object.keys(lock).sort(), ['asset', 'files', 'releaseId', 'releaseTag', 'repository', 'sourceCommit']);
     assert.equal(lock.repository, 'tanguylegazon/custom-css');
-    const gitSha = /^[a-f0-9]{40}$/;
-    assert.match(lock.distributionCommit, gitSha);
-    assert.match(lock.distributionTree, gitSha);
-    if (lock.sourceCommit === null) {
-        // The original distribution predates source-bound, incremental builds.
-        assert.equal(lock.distributionCommit, '857b8c73cb336c73608c5ca3568d33076bab8f7f');
-    } else {
-        assert.match(lock.sourceCommit, gitSha);
-    }
+    assert.match(lock.sourceCommit, /^[a-f0-9]{40}$/);
+    assert.match(lock.releaseTag, /^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/);
+    assert.ok(Number.isSafeInteger(lock.releaseId) && lock.releaseId > 0);
+    assert.deepEqual(Object.keys(lock.asset).sort(), ['id', 'name', 'sha256']);
+    assert.ok(Number.isSafeInteger(lock.asset.id) && lock.asset.id > 0);
+    assert.equal(lock.asset.name, 'custom-css.tar.gz');
+    assert.match(lock.asset.sha256, /^[a-f0-9]{64}$/);
     assert.deepEqual(Object.keys(lock.files).sort(), ['LICENSE', 'custom.min.css']);
     assert.equal(sha256(read('assets/vendor/custom.min.css')), lock.files['custom.min.css']);
     const notices = read('THIRD-PARTY-LICENSES.md').toString('utf8');
@@ -37,4 +36,9 @@ test('Custom CSS is loaded locally and has no external resource imports', () => 
     for (const match of css.matchAll(/url\(\s*['"]?([^'")]+)/gi)) {
         assert.match(match[1], /^data:/i);
     }
+});
+
+test('Legal notice remains linked without JavaScript', () => {
+    const html = read('index.html').toString('utf8');
+    assert.match(html, /<footer>[\s\S]*?<a href=\"https:\/\/tanguy-bonandrini\.fr\/legal\/\" data-i18n=\"legalNotice\">Legal and privacy notice<\/a>[\s\S]*?<\/footer>/);
 });
