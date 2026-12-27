@@ -40,5 +40,5 @@ test('Custom CSS is loaded locally and has no external resource imports', () => 
 
 test('Legal notice remains linked without JavaScript', () => {
     const html = read('index.html').toString('utf8');
-    assert.match(html, /<footer>[\s\S]*?<a href=\"https:\/\/tanguy-bonandrini\.fr\/legal\/\" data-i18n=\"legalNotice\">Legal and privacy notice<\/a>[\s\S]*?<\/footer>/);
+    assert.match(html, /<footer>[\s\S]*?<a class=\"legal-link\" href=\"https:\/\/tanguy-bonandrini\.fr\/legal\/\" data-i18n=\"legalNotice\">Legal notice and privacy<\/a>[\s\S]*?<\/footer>/);
 });
