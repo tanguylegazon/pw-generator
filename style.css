@@ -29,11 +29,6 @@ body {
     font-size: .8125rem;
 }
 
-@layer components {
-    /* Keep the native control hidden with older vendored stylesheets. */
-    :where(.theme-switch-native) { display: none; }
-}
-
 .privacy-note {
     color: var(--color-text-subtle);
     font-size: var(--font-size-sm);
