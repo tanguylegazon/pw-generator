@@ -47,3 +47,19 @@ test('Header title links to the portfolio homepage without JavaScript', () => {
     const html = read('index.html').toString('utf8');
     assert.match(html, /<header class="password-header navbar floating">\s*<a href="https:\/\/tanguy-bonandrini\.fr\/">Password generator<\/a>/);
 });
+
+test('Privacy assurance is below generator controls and absent from footer navigation', () => {
+    const html = read('index.html').toString('utf8');
+    assert.match(html, /<main\b[\s\S]*?class="password-settings"[\s\S]*?<p class="privacy-note">[\s\S]*?data-i18n="privacy"[\s\S]*?<\/p>\s*<\/main>/);
+    assert.doesNotMatch(html, /<footer>[\s\S]*?class="privacy-note"[\s\S]*?<\/footer>/);
+    assert.equal((html.match(/data-i18n="privacy"/g) || []).length, 1);
+    const css = read('style.css').toString('utf8');
+    const note = css.match(/\.privacy-note\s*\{([^}]+)\}/)[1];
+    assert.match(note, /color:\s*var\(--color-text-subtle\)/);
+    assert.match(note, /margin:\s*\.5rem 0 0/);
+});
+
+test('Footer navigation orders GitHub, legal notice and language', () => {
+    const html = read('index.html').toString('utf8');
+    assert.match(html, /<footer>\s*<a class="github-link"[\s\S]*?<\/a>\s*<div>\s*<a class="legal-link"[\s\S]*?<\/a>\s*<div class="language-control">[\s\S]*?<select id="language"[\s\S]*?<\/select>[\s\S]*?<\/footer>/);
+});

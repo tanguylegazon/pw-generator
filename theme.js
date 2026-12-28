@@ -43,7 +43,9 @@
             applyTheme(theme);
             const selected = root.dataset.theme || 'auto';
             group.dataset.selected = selected;
-            group.querySelector('.theme-current-label').textContent = i18n.translate(selected);
+            const label = i18n.translate(selected);
+            group.querySelector('.theme-current-label').textContent = label;
+            group.querySelector('summary').setAttribute('aria-label', i18n.translate('selectedTheme', {theme: label}));
             buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.themeValue === selected)));
         }
 
@@ -51,7 +53,7 @@
             const theme = button.dataset.themeValue;
             syncTheme(theme);
             group.open = false;
-            group.querySelector('summary').focus();
+            group.querySelector('summary').focus({preventScroll: true});
             try {
                 if (theme === 'auto') localStorage.removeItem(storageKey);
                 else localStorage.setItem(storageKey, theme);
@@ -64,7 +66,7 @@
         group.addEventListener('keydown', event => {
             if (event.key === 'Escape') {
                 group.open = false;
-                group.querySelector('summary').focus();
+                group.querySelector('summary').focus({preventScroll: true});
             }
         });
         window.addEventListener('storage', event => {

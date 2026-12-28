@@ -12,7 +12,7 @@ function loadLanguage(languages, options = {}) {
     const listeners = {document: new Map(), window: new Map()};
     const attributes = new Map();
     const elements = [];
-    const selector = {value: "en", addEventListener(type, callback) { this[type] = callback; }};
+    const selector = {value: "en", scrollCalls: [], addEventListener(type, callback) { this[type] = callback; }, scrollIntoView(options) { this.scrollCalls.push(options); }};
     const snapshots = [];
     const document = {
         readyState: "loading",
@@ -72,7 +72,8 @@ function loadLanguage(languages, options = {}) {
         document.readyState = "interactive";
         document.dispatchEvent(new Event("DOMContentLoaded"));
     }
-    function choose(value) {
+    function choose(value, focused = true) {
+        document.activeElement = focused ? selector : null;
         selector.value = value;
         selector.change({target: selector});
     }
@@ -193,11 +194,11 @@ test("Returning to automatic detection works even when storage is blocked", () =
 
 test("Both dictionaries cover every static and dynamically generated message", () => {
     const keys = new Set([...html.matchAll(/data-i18n(?:-aria-label|-title|-content)?="([^"]+)"/g)].map(match => match[1]));
-    for (const key of ["letters", "digits", "symbols", "allowCharacter", "entropy"]) keys.add(key);
+    for (const key of ["letters", "digits", "symbols", "allowCharacter", "entropy", "selectedTheme"]) keys.add(key);
     for (const language of ["fr", "en"]) {
         const ui = loadLanguage([language]);
         for (const key of keys) {
-            const message = ui.translate(key, {character: "a", bits: 104});
+            const message = ui.translate(key, {character: "a", bits: 104, theme: "Auto"});
             assert.equal(typeof message, "string");
             assert(message.length > 0, key);
             assert(!message.includes("undefined"), key);
@@ -211,4 +212,26 @@ test("Document titles put the localized page first, followed by the site name", 
     assert.match(html, /<title data-i18n="title">Password generator \u2013 Tanguy Bonandrini<\/title>/);
     assert.equal(loadLanguage(["en-US"]).translate("title"), "Password generator \u2013 Tanguy Bonandrini");
     assert.equal(loadLanguage(["fr-FR"]).translate("title"), "G\u00e9n\u00e9rateur de mots de passe \u2013 Tanguy Bonandrini");
+});
+
+test("Language changes keep the focused selector visible using nearest native scrolling", () => {
+    const ui = loadLanguage(["en"]);
+    ui.ready();
+    assert.equal(ui.selector.scrollCalls.length, 0);
+    ui.choose("fr");
+    assert.equal(ui.selector.scrollCalls.length, 1);
+    assert.equal(ui.selector.scrollCalls[0].block, "nearest");
+    assert.equal(ui.selector.scrollCalls[0].inline, "nearest");
+    ui.choose("en", false);
+    ui.navigator.languages = ["fr"];
+    ui.listeners.window.get("languagechange")();
+    ui.storage.set("password-language", "en");
+    ui.listeners.window.get("storage")({key: "password-language"});
+    assert.equal(ui.selector.scrollCalls.length, 1);
+});
+
+test("Current theme accessible name includes the localized visible label", () => {
+    assert.match(html, /<summary class="theme-switch-summary" aria-label="Theme: Auto">/);
+    assert.equal(loadLanguage(["en"]).translate("selectedTheme", {theme: "Light"}), "Theme: Light");
+    assert.equal(loadLanguage(["fr"]).translate("selectedTheme", {theme: "Clair"}), "Thème : Clair");
 });
