@@ -26,24 +26,33 @@
         const navigation = document.querySelector('.password-header');
         let frame = null;
         function updateNavigation() {
-            frame = null;
-            const scroller = document.scrollingElement;
-            const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
-            // Safari can report scroll positions outside the document during rubber-banding.
-            const scrollPosition = Math.min(maxScroll, Math.max(0, window.scrollY));
-            navigation.toggleAttribute('data-unscrollable', maxScroll === 0);
-            navigation.toggleAttribute('data-scrolled', scrollPosition >= 24);
+            // The glass also follows positive elastic overscroll.
+            navigation.toggleAttribute('data-scrolled', !navigation.hasAttribute('data-oversized') && window.scrollY >= 24);
         }
 
         function scheduleNavigationUpdate() {
-            if (frame === null) frame = requestAnimationFrame(updateNavigation);
+            if (frame !== null) return;
+            frame = requestAnimationFrame(() => {
+                frame = null;
+                updateNavigation();
+            });
+        }
+
+        function layoutNavigation() {
+            const height = navigation.getBoundingClientRect().height;
+            const lineHeight = parseFloat(getComputedStyle(document.body).lineHeight);
+            const oversized = height + lineHeight > document.scrollingElement.clientHeight;
+            navigation.toggleAttribute('data-oversized', oversized);
+            navigation.toggleAttribute('data-pinned', !oversized);
+            root.style.setProperty('--scroll-offset', oversized ? '0px' : `${height}px`);
+            updateNavigation();
         }
 
         window.addEventListener('scroll', scheduleNavigationUpdate, {passive: true});
-        window.addEventListener('resize', scheduleNavigationUpdate);
-        window.addEventListener('pageshow', scheduleNavigationUpdate);
-        new ResizeObserver(scheduleNavigationUpdate).observe(document.body);
-        updateNavigation();
+        window.addEventListener('resize', layoutNavigation);
+        window.addEventListener('pageshow', layoutNavigation);
+        new ResizeObserver(layoutNavigation).observe(navigation, {box: 'border-box'});
+        layoutNavigation();
         requestAnimationFrame(() => navigation.classList.add('is-ready'));
 
         const group = document.querySelector('.theme-switch');
