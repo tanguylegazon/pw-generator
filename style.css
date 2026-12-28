@@ -34,29 +34,17 @@ body {
     font-size: .8125rem;
 }
 
-.privacy-note svg {
-    min-inline-size: 1.15em;
-}
-
 .privacy-note {
     color: var(--color-text-subtle);
     font-size: var(--font-size-sm);
-    justify-content: center;
     text-align: center;
-    display: flex;
     min-inline-size: 0;
     max-inline-size: 100%;
-    align-items: center;
-    gap: .65em;
+    overflow-wrap: anywhere;
     margin: .5rem 0 0;
 }
 
-.privacy-note > span {
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-}
-
-.privacy-note svg, .github-link svg {
+.github-link svg {
     flex-shrink: 0;
     inline-size: 1em;
 }
