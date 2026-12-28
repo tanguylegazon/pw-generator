@@ -48,9 +48,9 @@ test('Header title links to the portfolio homepage without JavaScript', () => {
     assert.match(html, /<header class="password-header navbar floating">\s*<a href="https:\/\/tanguy-bonandrini\.fr\/">Password generator<\/a>/);
 });
 
-test('Privacy assurance is below generator controls and absent from footer navigation', () => {
+test('Privacy assurance is text only, below generator controls and absent from footer navigation', () => {
     const html = read('index.html').toString('utf8');
-    assert.match(html, /<main\b[\s\S]*?class="password-settings"[\s\S]*?<p class="privacy-note">[\s\S]*?data-i18n="privacy"[\s\S]*?<\/p>\s*<\/main>/);
+    assert.match(html, /<main\b[\s\S]*?class="password-settings"[\s\S]*?<p class="privacy-note" data-i18n="privacy">[^<]+<\/p>\s*<\/main>/);
     assert.doesNotMatch(html, /<footer>[\s\S]*?class="privacy-note"[\s\S]*?<\/footer>/);
     assert.equal((html.match(/data-i18n="privacy"/g) || []).length, 1);
     const css = read('style.css').toString('utf8');
