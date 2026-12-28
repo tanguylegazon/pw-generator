@@ -8,20 +8,15 @@ html[data-i18n-pending] body {
 }
 
 body {
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
 }
 
 .password-header {
-    --navbar-expanded-width: 100%;
-    --navbar-expanded-margin: 0;
-    --navbar-expanded-padding: max(1.25rem, calc((100vw - var(--content-width)) / 2));
-    border-radius: 0;
-}
-
-.password-header:not([data-scrolled]) {
     inline-size: min(75rem, calc(100% - 2.5rem));
     margin-inline: auto;
+    border-radius: 0;
 }
 
 .password-header > a {
@@ -126,25 +121,6 @@ body {
 .container > [role="alert"] {
     color: var(--color-error);
     text-align: center;
-}
-
-.language-control {
-    position: relative;
-    display: flex;
-    align-items: center;
-    color: var(--color-text-muted);
-}
-
-.language-control > svg {
-    position: absolute;
-    inset-inline-start: .8em;
-    inline-size: 1rem;
-    block-size: 1rem;
-    pointer-events: none;
-}
-
-#language {
-    padding-inline-start: calc(.8em + 1rem + .65em);
 }
 
 .password-field {
@@ -310,28 +286,8 @@ body {
     text-decoration: none;
 }
 
-footer {
-    padding-inline: max(1rem, calc((100% - 48rem) / 2));
-}
-
-footer > div {
-    display: flex;
-    flex-wrap: wrap;
-    min-inline-size: 0;
-    max-inline-size: 100%;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-}
-
-.legal-link {
-    color: var(--color-text-muted);
-    font-weight: 400;
-    text-decoration: none;
-}
-
-.legal-link:is(:hover, :focus-visible) {
-    text-decoration: underline;
+.site-footer {
+    --footer-content-width: 48rem;
 }
 
 @container (max-width: 37rem) {
