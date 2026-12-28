@@ -206,3 +206,9 @@ test("Both dictionaries cover every static and dynamically generated message", (
     assert(html.indexOf('src="i18n.js"') < html.indexOf("<body>"));
     assert(!/<script[^>]*(?:async|defer|type="module")[^>]*src="i18n\.js"/.test(html));
 });
+
+test("Document titles put the localized page first, followed by the site name", () => {
+    assert.match(html, /<title data-i18n="title">Password generator \u2013 Tanguy Bonandrini<\/title>/);
+    assert.equal(loadLanguage(["en-US"]).translate("title"), "Password generator \u2013 Tanguy Bonandrini");
+    assert.equal(loadLanguage(["fr-FR"]).translate("title"), "G\u00e9n\u00e9rateur de mots de passe \u2013 Tanguy Bonandrini");
+});

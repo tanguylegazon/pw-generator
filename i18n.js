@@ -8,7 +8,7 @@ const i18n = (() => {
     const storageKey = 'password-language';
     const messages = {
         en: {
-            title: 'Tanguy Bonandrini – Password generator',
+            title: 'Password generator – Tanguy Bonandrini',
             description: 'Password generator designed with cryptographic security and user privacy in mind.',
             heading: 'Password generator',
             chooseTheme: 'Choose theme',
@@ -44,7 +44,7 @@ const i18n = (() => {
             language: 'Language',
         },
         fr: {
-            title: 'Tanguy Bonandrini – Générateur de mots de passe',
+            title: 'Générateur de mots de passe – Tanguy Bonandrini',
             description: 'Générateur de mots de passe respectant les bonnes pratiques en matière de sécurité cryptographique et de vie privée des utilisateurs.',
             heading: 'Générateur de mots de passe',
             chooseTheme: 'Choisir le thème',
