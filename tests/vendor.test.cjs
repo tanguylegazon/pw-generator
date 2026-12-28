@@ -42,3 +42,8 @@ test('Legal notice remains linked without JavaScript', () => {
     const html = read('index.html').toString('utf8');
     assert.match(html, /<footer>[\s\S]*?<a class=\"legal-link\" href=\"https:\/\/tanguy-bonandrini\.fr\/legal\/\" data-i18n=\"legalNotice\">Legal notice and privacy<\/a>[\s\S]*?<\/footer>/);
 });
+
+test('Header title links to the portfolio homepage without JavaScript', () => {
+    const html = read('index.html').toString('utf8');
+    assert.match(html, /<header class="password-header navbar floating">\s*<a href="https:\/\/tanguy-bonandrini\.fr\/">Password generator<\/a>/);
+});
