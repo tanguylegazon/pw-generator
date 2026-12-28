@@ -48,6 +48,7 @@
 
         const group = document.querySelector('.theme-switch');
         const buttons = group.querySelectorAll('.theme-switch-button');
+        const select = document.querySelector('.theme-switch-native select');
 
         function syncTheme(theme) {
             applyTheme(theme);
@@ -57,17 +58,26 @@
             group.querySelector('.theme-current-label').textContent = label;
             group.querySelector('summary').setAttribute('aria-label', i18n.translate('selectedTheme', {theme: label}));
             buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.themeValue === selected)));
+            for (const option of select.options) {
+                const text = i18n.translate(option.value);
+                if (option.textContent !== text) option.textContent = text;
+            }
+            if (select.value !== selected) select.value = selected;
         }
 
-        buttons.forEach(button => button.addEventListener('click', () => {
-            const theme = button.dataset.themeValue;
+        function chooseTheme(theme) {
             syncTheme(theme);
-            group.open = false;
-            group.querySelector('summary').focus({preventScroll: true});
             try {
                 if (theme === 'auto') localStorage.removeItem(storageKey);
                 else localStorage.setItem(storageKey, theme);
             } catch {}
+        }
+
+        select.addEventListener('change', () => chooseTheme(select.value));
+        buttons.forEach(button => button.addEventListener('click', () => {
+            chooseTheme(button.dataset.themeValue);
+            group.open = false;
+            group.querySelector('summary').focus({preventScroll: true});
         }));
 
         document.addEventListener('click', event => {

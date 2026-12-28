@@ -26,6 +26,10 @@ function loadTheme(initial = {}, blocked = false) {
         setAttribute(name, value) { this.attributes.set(name, value); },
     }));
     const groupListeners = new Map();
+    const select = {
+        value: "auto", options: buttons.map(button => ({value: button.dataset.themeValue})),
+        addEventListener(type, callback) { this[type] = callback; },
+    };
     const group = {
         dataset: {selected: "auto"},
         open: false,
@@ -44,7 +48,11 @@ function loadTheme(initial = {}, blocked = false) {
     };
     const document = {
         documentElement: root, scrollingElement: root, body, readyState: "loading",
-        querySelector(selector) { return selector === ".theme-switch" ? group : navigation; },
+        querySelector(selector) {
+            if (selector === ".theme-switch") return group;
+            if (selector === ".theme-switch-native select") return select;
+            return navigation;
+        },
         addEventListener(type, callback) { on(listeners, type, callback); },
     };
     let language = "en";
@@ -73,11 +81,13 @@ function loadTheme(initial = {}, blocked = false) {
     const expect = (theme, translated) => {
         assert.equal(root.dataset.theme, theme === "auto" ? undefined : theme);
         assert.equal(group.dataset.selected, theme);
+        assert.equal(select.value, theme);
         assert.equal(label.textContent, translated);
         assert.equal(summary["aria-label"], (language === "fr" ? "Thème : " : "Theme: ") + translated);
         assert.deepEqual(buttons.map(b => b.attributes.get("aria-pressed")), ["light", "auto", "dark"].map(b => String(b === theme)));
     };
-    return {root, storage, summary, group, ready, choose, expect, navigationState,
+    return {root, storage, summary, group, ready, choose, expect, navigationState, select,
+        chooseNative: theme => { select.value = theme; select.change(); },
         frame: () => { for (const callback of frames.splice(0)) callback(); },
         setScroll: y => { window.scrollY = y; emit(windowListeners, "scroll"); },
         resizeViewport: height => { root.clientHeight = height; emit(windowListeners, "resize"); },
@@ -133,6 +143,17 @@ test("password language updates labels without changing preference", () => {
     const ui = loadTheme({"password-theme": "dark"}); ui.ready();
     ui.language("fr"); ui.expect("dark", "Sombre");
     assert.equal(ui.storage.get("password-theme"), "dark");
+    assert.deepEqual(ui.select.options.map(option => option.textContent), ["Clair", "Auto", "Sombre"]);
+});
+
+test("the native picker shares the theme preference without moving focus to the desktop trigger", () => {
+    const ui = loadTheme();
+    ui.ready();
+    ui.chooseNative("dark"); ui.expect("dark", "Dark");
+    assert.equal(ui.storage.get(key), "dark");
+    assert.equal(ui.summary.focused, undefined);
+    ui.chooseNative("auto"); ui.expect("auto", "Auto");
+    assert.equal(ui.storage.has(key), false);
 });
 
 test("elastic scroll cannot activate the navbar when the document fits or barely overflows", () => {

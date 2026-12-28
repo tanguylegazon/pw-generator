@@ -25,8 +25,13 @@ body {
     overflow-wrap: anywhere;
 }
 
-.password-header .theme-switch {
+.password-header :is(.theme-switch, .theme-switch-native) {
     font-size: .8125rem;
+}
+
+@layer components {
+    /* Keep the native control hidden with older vendored stylesheets. */
+    :where(.theme-switch-native) { display: none; }
 }
 
 .privacy-note {
