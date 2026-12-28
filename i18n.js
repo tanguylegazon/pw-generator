@@ -11,7 +11,7 @@ const i18n = (() => {
             title: 'Password generator – Tanguy Bonandrini',
             description: 'Password generator designed with cryptographic security and user privacy in mind.',
             heading: 'Password generator',
-            chooseTheme: 'Choose theme',
+            selectedTheme: 'Theme: {theme}',
             theme: 'Theme',
             light: 'Light',
             auto: 'Auto',
@@ -47,7 +47,7 @@ const i18n = (() => {
             title: 'Générateur de mots de passe – Tanguy Bonandrini',
             description: 'Générateur de mots de passe respectant les bonnes pratiques en matière de sécurité cryptographique et de vie privée des utilisateurs.',
             heading: 'Générateur de mots de passe',
-            chooseTheme: 'Choisir le thème',
+            selectedTheme: 'Thème : {theme}',
             theme: 'Thème',
             light: 'Clair',
             auto: 'Auto',
@@ -132,6 +132,9 @@ const i18n = (() => {
                     else localStorage.removeItem(storageKey);
                 } catch {}
                 applyLanguage();
+                if (document.activeElement === event.target) {
+                    event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+                }
             });
         } finally {
             root.removeAttribute('data-i18n-pending');

@@ -14,7 +14,7 @@ function loadTheme(initial = {}, blocked = false) {
         for (const callback of map.get(type) || []) callback(event);
     };
     const root = {dataset: {}};
-    const summary = {focus() { this.focused = true; }};
+    const summary = {focus(options) { this.focused = true; this.preventScroll = options?.preventScroll; }, setAttribute(name, value) { this[name] = value; }};
     const label = {textContent: "Auto"};
     const buttons = ["light", "auto", "dark"].map(theme => ({
         dataset: {themeValue: theme},
@@ -45,7 +45,7 @@ function loadTheme(initial = {}, blocked = false) {
             setItem(key, value) { if (blocked) throw Error("Storage denied"); storage.set(key, value); },
             removeItem(key) { if (blocked) throw Error("Storage denied"); storage.delete(key); },
         },
-        i18n: {translate: key => ({light: language === "fr" ? "Clair" : "Light", auto: "Auto", dark: language === "fr" ? "Sombre" : "Dark"})[key]},
+        i18n: {translate: (key, values = {}) => ({light: language === "fr" ? "Clair" : "Light", auto: "Auto", dark: language === "fr" ? "Sombre" : "Dark", selectedTheme: language === "fr" ? "Thème : " + values.theme : "Theme: " + values.theme})[key]},
         scrollY: 0,
         requestAnimationFrame: () => 1,
     });
@@ -57,6 +57,7 @@ function loadTheme(initial = {}, blocked = false) {
         assert.equal(root.dataset.theme, theme === "auto" ? undefined : theme);
         assert.equal(group.dataset.selected, theme);
         assert.equal(label.textContent, translated);
+        assert.equal(summary["aria-label"], (language === "fr" ? "Thème : " : "Theme: ") + translated);
         assert.deepEqual(buttons.map(b => b.attributes.get("aria-pressed")), ["light", "auto", "dark"].map(b => String(b === theme)));
     };
     return {root, storage, summary, group, ready, choose, expect,
@@ -88,10 +89,11 @@ test("persists only explicit preferences and restores focus", () => {
         assert.equal(ui.storage.get(key), choice === "auto" ? undefined : choice);
         assert.equal(ui.group.open, false);
         assert.equal(ui.summary.focused, true);
+        assert.equal(ui.summary.preventScroll, true);
     }
     assert.equal(ui.storage.get("unrelated"), "preserved");
     ui.group.open = true; ui.clickOutside(); assert.equal(ui.group.open, false);
-    ui.group.open = true; ui.summary.focused = false; ui.escape(); assert.equal(ui.group.open, false); assert.equal(ui.summary.focused, true);
+    ui.group.open = true; ui.summary.focused = false; ui.escape(); assert.equal(ui.group.open, false); assert.equal(ui.summary.focused, true); assert.equal(ui.summary.preventScroll, true);
 });
 test("synchronizes its own storage key and clear but not unrelated keys", () => {
     const ui = loadTheme({[key]: "light"}); ui.ready();

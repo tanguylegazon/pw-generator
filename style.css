@@ -39,12 +39,16 @@ body {
 }
 
 .privacy-note {
+    color: var(--color-text-subtle);
+    font-size: var(--font-size-sm);
+    justify-content: center;
+    text-align: center;
     display: flex;
     min-inline-size: 0;
     max-inline-size: 100%;
     align-items: center;
     gap: .65em;
-    margin: 0;
+    margin: .5rem 0 0;
 }
 
 .privacy-note > span {
