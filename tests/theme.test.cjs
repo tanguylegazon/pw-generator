@@ -13,7 +13,10 @@ function loadTheme(initial = {}, blocked = false) {
     const emit = (map, type, event = {}) => {
         for (const callback of map.get(type) || []) callback(event);
     };
-    const root = {dataset: {}};
+    const root = {dataset: {}, scrollHeight: 844, clientHeight: 844};
+    const body = {};
+    const frames = [];
+    let resizeBody;
     const summary = {focus(options) { this.focused = true; this.preventScroll = options?.preventScroll; }, setAttribute(name, value) { this[name] = value; }};
     const label = {textContent: "Auto"};
     const buttons = ["light", "auto", "dark"].map(theme => ({
@@ -31,23 +34,37 @@ function loadTheme(initial = {}, blocked = false) {
         contains(target) { return target === group || target === summary || buttons.includes(target); },
         addEventListener(type, callback) { on(groupListeners, type, callback); },
     };
-    const navigation = {toggleAttribute() {}, classList: {add() {}}};
+    const navigationState = new Set();
+    const navigation = {
+        toggleAttribute(name, active) {
+            if (active) navigationState.add(name);
+            else navigationState.delete(name);
+        },
+        classList: {add() {}},
+    };
     const document = {
-        documentElement: root, readyState: "loading",
+        documentElement: root, scrollingElement: root, body, readyState: "loading",
         querySelector(selector) { return selector === ".theme-switch" ? group : navigation; },
         addEventListener(type, callback) { on(listeners, type, callback); },
     };
     let language = "en";
+    const window = {
+        scrollY: 0,
+        addEventListener(type, callback) { on(windowListeners, type, callback); },
+    };
     const context = vm.createContext({
-        document, window: {addEventListener(type, callback) { on(windowListeners, type, callback); }},
+        document, window,
+        ResizeObserver: class {
+            constructor(callback) { resizeBody = callback; }
+            observe(target) { assert.equal(target, body); }
+        },
         localStorage: {
             getItem(key) { if (blocked) throw Error("Storage denied"); return storage.get(key) ?? null; },
             setItem(key, value) { if (blocked) throw Error("Storage denied"); storage.set(key, value); },
             removeItem(key) { if (blocked) throw Error("Storage denied"); storage.delete(key); },
         },
         i18n: {translate: (key, values = {}) => ({light: language === "fr" ? "Clair" : "Light", auto: "Auto", dark: language === "fr" ? "Sombre" : "Dark", selectedTheme: language === "fr" ? "Thème : " + values.theme : "Theme: " + values.theme})[key]},
-        scrollY: 0,
-        requestAnimationFrame: () => 1,
+        requestAnimationFrame(callback) { return frames.push(callback); },
     });
     const source = fs.readFileSync(path.resolve(__dirname, "..", "theme.js"), "utf8");
     vm.runInContext(source, context);
@@ -60,7 +77,12 @@ function loadTheme(initial = {}, blocked = false) {
         assert.equal(summary["aria-label"], (language === "fr" ? "Thème : " : "Theme: ") + translated);
         assert.deepEqual(buttons.map(b => b.attributes.get("aria-pressed")), ["light", "auto", "dark"].map(b => String(b === theme)));
     };
-    return {root, storage, summary, group, ready, choose, expect,
+    return {root, storage, summary, group, ready, choose, expect, navigationState,
+        frame: () => { for (const callback of frames.splice(0)) callback(); },
+        setScroll: y => { window.scrollY = y; emit(windowListeners, "scroll"); },
+        resizeViewport: height => { root.clientHeight = height; emit(windowListeners, "resize"); },
+        resizeBody: height => { root.scrollHeight = height; resizeBody(); },
+        pageshow: y => { window.scrollY = y; emit(windowListeners, "pageshow"); },
         storageEvent: key => emit(windowListeners, "storage", {key}),
         clickOutside: () => emit(listeners, "click", {target: {}}),
         escape: () => emit(groupListeners, "keydown", {key: "Escape"}),
@@ -111,4 +133,46 @@ test("password language updates labels without changing preference", () => {
     const ui = loadTheme({"password-theme": "dark"}); ui.ready();
     ui.language("fr"); ui.expect("dark", "Sombre");
     assert.equal(ui.storage.get("password-theme"), "dark");
+});
+
+test("elastic scroll cannot activate the navbar when the document fits or barely overflows", () => {
+    const ui = loadTheme();
+    ui.ready();
+    assert.deepEqual([...ui.navigationState], ["data-unscrollable"]);
+    for (const y of [82, -82]) {
+        ui.setScroll(y);
+        ui.frame();
+        assert.deepEqual([...ui.navigationState], ["data-unscrollable"]);
+    }
+
+    ui.resizeBody(864);
+    ui.frame();
+    assert.equal(ui.navigationState.size, 0);
+
+    ui.setScroll(82);
+    ui.frame();
+    assert.equal(ui.navigationState.size, 0);
+});
+
+test("the navbar follows real scroll and refreshes its range on resize and pageshow", () => {
+    const ui = loadTheme();
+    ui.ready();
+    ui.resizeViewport(620);
+    ui.setScroll(23);
+    ui.frame();
+    assert.equal(ui.navigationState.size, 0);
+    ui.setScroll(24);
+    ui.frame();
+    assert.deepEqual([...ui.navigationState], ["data-scrolled"]);
+
+    ui.pageshow(-82);
+    ui.frame();
+    assert.equal(ui.navigationState.size, 0);
+    ui.pageshow(120);
+    ui.frame();
+    assert.deepEqual([...ui.navigationState], ["data-scrolled"]);
+
+    ui.resizeViewport(844);
+    ui.frame();
+    assert.deepEqual([...ui.navigationState], ["data-unscrollable"]);
 });

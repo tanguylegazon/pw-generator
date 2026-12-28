@@ -24,15 +24,25 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         const navigation = document.querySelector('.password-header');
-        let frame;
+        let frame = null;
         function updateNavigation() {
             frame = null;
-            navigation.toggleAttribute('data-scrolled', scrollY >= 24);
+            const scroller = document.scrollingElement;
+            const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+            // Safari can report scroll positions outside the document during rubber-banding.
+            const scrollPosition = Math.min(maxScroll, Math.max(0, window.scrollY));
+            navigation.toggleAttribute('data-unscrollable', maxScroll === 0);
+            navigation.toggleAttribute('data-scrolled', scrollPosition >= 24);
         }
-        window.addEventListener('scroll', () => {
-            if (!frame) frame = requestAnimationFrame(updateNavigation);
-        }, {passive: true});
-        window.addEventListener('pageshow', updateNavigation);
+
+        function scheduleNavigationUpdate() {
+            if (frame === null) frame = requestAnimationFrame(updateNavigation);
+        }
+
+        window.addEventListener('scroll', scheduleNavigationUpdate, {passive: true});
+        window.addEventListener('resize', scheduleNavigationUpdate);
+        window.addEventListener('pageshow', scheduleNavigationUpdate);
+        new ResizeObserver(scheduleNavigationUpdate).observe(document.body);
         updateNavigation();
         requestAnimationFrame(() => navigation.classList.add('is-ready'));
 
