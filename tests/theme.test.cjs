@@ -13,10 +13,11 @@ function loadTheme(initial = {}, blocked = false) {
     const emit = (map, type, event = {}) => {
         for (const callback of map.get(type) || []) callback(event);
     };
-    const root = {dataset: {}, scrollHeight: 844, clientHeight: 844};
+    const styles = new Map();
+    const root = {dataset: {}, style: {setProperty: (name, value) => styles.set(name, value)}, scrollHeight: 844, clientHeight: 844};
     const body = {};
     const frames = [];
-    let resizeBody;
+    let resizeNavigation, navigationHeight = 60;
     const summary = {focus(options) { this.focused = true; this.preventScroll = options?.preventScroll; }, setAttribute(name, value) { this[name] = value; }};
     const label = {textContent: "Auto"};
     const buttons = ["light", "auto", "dark"].map(theme => ({
@@ -40,6 +41,8 @@ function loadTheme(initial = {}, blocked = false) {
     };
     const navigationState = new Set();
     const navigation = {
+        hasAttribute: name => navigationState.has(name),
+        getBoundingClientRect: () => ({height: navigationHeight}),
         toggleAttribute(name, active) {
             if (active) navigationState.add(name);
             else navigationState.delete(name);
@@ -62,9 +65,13 @@ function loadTheme(initial = {}, blocked = false) {
     };
     const context = vm.createContext({
         document, window,
+        getComputedStyle: () => ({lineHeight: "24px"}),
         ResizeObserver: class {
-            constructor(callback) { resizeBody = callback; }
-            observe(target) { assert.equal(target, body); }
+            constructor(callback) { resizeNavigation = callback; }
+            observe(target, options) {
+                assert.equal(target, navigation);
+                assert.equal(options.box, "border-box");
+            }
         },
         localStorage: {
             getItem(key) { if (blocked) throw Error("Storage denied"); return storage.get(key) ?? null; },
@@ -86,12 +93,12 @@ function loadTheme(initial = {}, blocked = false) {
         assert.equal(summary["aria-label"], (language === "fr" ? "Thème : " : "Theme: ") + translated);
         assert.deepEqual(buttons.map(b => b.attributes.get("aria-pressed")), ["light", "auto", "dark"].map(b => String(b === theme)));
     };
-    return {root, storage, summary, group, ready, choose, expect, navigationState, select,
+    return {root, storage, summary, group, ready, choose, expect, navigationState, select, styles,
         chooseNative: theme => { select.value = theme; select.change(); },
         frame: () => { for (const callback of frames.splice(0)) callback(); },
         setScroll: y => { window.scrollY = y; emit(windowListeners, "scroll"); },
         resizeViewport: height => { root.clientHeight = height; emit(windowListeners, "resize"); },
-        resizeBody: height => { root.scrollHeight = height; resizeBody(); },
+        resizeNavigation: height => { navigationHeight = height; resizeNavigation(); },
         pageshow: y => { window.scrollY = y; emit(windowListeners, "pageshow"); },
         storageEvent: key => emit(windowListeners, "storage", {key}),
         clickOutside: () => emit(listeners, "click", {target: {}}),
@@ -156,44 +163,31 @@ test("the native picker shares the theme preference without moving focus to the 
     assert.equal(ui.storage.has(key), false);
 });
 
-test("elastic scroll cannot activate the navbar when the document fits or barely overflows", () => {
+test("the pinned navbar reveals the glass past the threshold even on a fitted page", () => {
     const ui = loadTheme();
     ui.ready();
-    assert.deepEqual([...ui.navigationState], ["data-unscrollable"]);
-    for (const y of [82, -82]) {
+    assert.equal(ui.root.scrollHeight, ui.root.clientHeight);
+    assert.equal(ui.styles.get("--scroll-offset"), "60px");
+    for (const [y, visible] of [[23, false], [24, true], [82, true], [-82, false], [0, false]]) {
         ui.setScroll(y);
         ui.frame();
-        assert.deepEqual([...ui.navigationState], ["data-unscrollable"]);
+        assert.deepEqual([...ui.navigationState], visible ? ["data-pinned", "data-scrolled"] : ["data-pinned"]);
     }
-
-    ui.resizeBody(864);
-    ui.frame();
-    assert.equal(ui.navigationState.size, 0);
-
-    ui.setScroll(82);
-    ui.frame();
-    assert.equal(ui.navigationState.size, 0);
 });
 
-test("the navbar follows real scroll and refreshes its range on resize and pageshow", () => {
+test("the navbar tracks its measured height and stays in flow when the viewport is too short", () => {
     const ui = loadTheme();
     ui.ready();
-    ui.resizeViewport(620);
-    ui.setScroll(23);
-    ui.frame();
-    assert.equal(ui.navigationState.size, 0);
-    ui.setScroll(24);
-    ui.frame();
-    assert.deepEqual([...ui.navigationState], ["data-scrolled"]);
-
+    ui.resizeNavigation(91.5);
+    assert.equal(ui.styles.get("--scroll-offset"), "91.5px");
     ui.pageshow(-82);
-    ui.frame();
-    assert.equal(ui.navigationState.size, 0);
+    assert.deepEqual([...ui.navigationState], ["data-pinned"]);
     ui.pageshow(120);
-    ui.frame();
-    assert.deepEqual([...ui.navigationState], ["data-scrolled"]);
-
+    assert.deepEqual([...ui.navigationState], ["data-pinned", "data-scrolled"]);
+    ui.resizeViewport(100);
+    assert.deepEqual([...ui.navigationState], ["data-oversized"]);
+    assert.equal(ui.styles.get("--scroll-offset"), "0px");
     ui.resizeViewport(844);
-    ui.frame();
-    assert.deepEqual([...ui.navigationState], ["data-unscrollable"]);
+    assert.deepEqual([...ui.navigationState], ["data-pinned", "data-scrolled"]);
+    assert.equal(ui.styles.get("--scroll-offset"), "91.5px");
 });
