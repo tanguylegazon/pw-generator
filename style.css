@@ -25,7 +25,7 @@ body {
     overflow-wrap: anywhere;
 }
 
-.password-header .theme-switch {
+.password-header :is(.theme-switch, .theme-switch-native) {
     font-size: .8125rem;
 }
 
