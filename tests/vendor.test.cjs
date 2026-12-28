@@ -40,18 +40,18 @@ test('Custom CSS is loaded locally and has no external resource imports', () => 
 
 test('Legal notice remains linked without JavaScript', () => {
     const html = read('index.html').toString('utf8');
-    assert.match(html, /<footer>[\s\S]*?<a class=\"legal-link\" href=\"https:\/\/tanguy-bonandrini\.fr\/legal\/\" data-i18n=\"legalNotice\">Legal notice and privacy<\/a>[\s\S]*?<\/footer>/);
+    assert.match(html, /<footer class="site-footer">[\s\S]*?<a href=\"https:\/\/tanguy-bonandrini\.fr\/legal\/\" data-i18n=\"legalNotice\">Legal notice and privacy<\/a>[\s\S]*?<\/footer>/);
 });
 
-test('Header title links to the portfolio homepage without JavaScript', () => {
+test('Site brand links to the portfolio homepage without JavaScript', () => {
     const html = read('index.html').toString('utf8');
-    assert.match(html, /<header class="password-header navbar floating">\s*<a href="https:\/\/tanguy-bonandrini\.fr\/">Password generator<\/a>/);
+    assert.match(html, /<header class="password-header navbar floating navbar-bleed">\s*<a href="https:\/\/tanguy-bonandrini\.fr\/">Tanguy Bonandrini<\/a>/);
 });
 
 test('Privacy assurance is text only, below generator controls and absent from footer navigation', () => {
     const html = read('index.html').toString('utf8');
     assert.match(html, /<main\b[\s\S]*?class="password-settings"[\s\S]*?<p class="privacy-note" data-i18n="privacy">[^<]+<\/p>\s*<\/main>/);
-    assert.doesNotMatch(html, /<footer>[\s\S]*?class="privacy-note"[\s\S]*?<\/footer>/);
+    assert.doesNotMatch(html, /<footer\b[^>]*>[\s\S]*?class="privacy-note"[\s\S]*?<\/footer>/);
     assert.equal((html.match(/data-i18n="privacy"/g) || []).length, 1);
     const css = read('style.css').toString('utf8');
     const note = css.match(/\.privacy-note\s*\{([^}]+)\}/)[1];
@@ -61,5 +61,5 @@ test('Privacy assurance is text only, below generator controls and absent from f
 
 test('Footer navigation orders GitHub, legal notice and language', () => {
     const html = read('index.html').toString('utf8');
-    assert.match(html, /<footer>\s*<a class="github-link"[\s\S]*?<\/a>\s*<div>\s*<a class="legal-link"[\s\S]*?<\/a>\s*<div class="language-control">[\s\S]*?<select id="language"[\s\S]*?<\/select>[\s\S]*?<\/footer>/);
+    assert.match(html, /<footer class="site-footer">\s*<a class="github-link"[\s\S]*?<\/a>\s*<div class="footer-actions">\s*<a href="https:\/\/tanguy-bonandrini\.fr\/legal\/"[\s\S]*?<\/a>\s*<div class="language-control">[\s\S]*?<select id="language" class="ghost small"[\s\S]*?<\/select>[\s\S]*?<\/footer>/);
 });
