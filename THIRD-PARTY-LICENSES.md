@@ -11,7 +11,7 @@ Third-party materials used by this project retain their respective licenses.
 
 [Custom CSS](https://github.com/tanguylegazon/custom-css/tree/857b8c73cb336c73608c5ca3568d33076bab8f7f) by Tanguy Bonandrini, licensed under the [MIT License](https://github.com/tanguylegazon/custom-css/blob/857b8c73cb336c73608c5ca3568d33076bab8f7f/LICENSE).
 
-The vendored stylesheet is from [Custom CSS v1.5.0](https://github.com/tanguylegazon/custom-css/releases/tag/v1.5.0), built from [source commit `14365cc`](https://github.com/tanguylegazon/custom-css/tree/14365cc091d10956fa342eb9182b7ab156f5d161).
+The vendored stylesheet is from [Custom CSS v1.5.1](https://github.com/tanguylegazon/custom-css/releases/tag/v1.5.1), built from [source commit `36e059f`](https://github.com/tanguylegazon/custom-css/tree/36e059ffa05bc8fec34834de55d1db35a533d19d).
 
 ```text
 MIT License
