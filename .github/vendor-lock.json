@@ -1,15 +1,15 @@
 {
   "repository": "tanguylegazon/custom-css",
-  "sourceCommit": "6897b779cb13d92e6e6be89610defeef716f3974",
-  "releaseTag": "v1.4.3",
-  "releaseId": 502553623,
+  "sourceCommit": "14365cc091d10956fa342eb9182b7ab156f5d161",
+  "releaseTag": "v1.5.0",
+  "releaseId": 503660465,
   "asset": {
-    "id": 965715193,
+    "id": 970548886,
     "name": "custom-css.tar.gz",
-    "sha256": "088bd0f5bc1b6f7f21e8caa1c53c32382f16d67f5c945f9fd902569da04d1c6e"
+    "sha256": "38cac344893a36eda01df80f834883870b355dc2f4eaa3492eace98dd79b2b6c"
   },
   "files": {
     "LICENSE": "35d81af125f3f75506cb33793c1e9eaf08fba075178ad4403443ec645230b2b0",
-    "custom.min.css": "e08178c3e18b5520d4d09c2fad436f380178de4e33c30a68d833ddf4ced5425b"
+    "custom.min.css": "59dc2dee1e34c010446ebf703e63735a761b82cf305e57aee505e4e25d058302"
   }
 }
